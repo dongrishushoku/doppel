@@ -19,8 +19,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
 .hero{background:var(--pink);color:#fff;padding:28px max(5vw,16px) 20px;text-align:center}
-.hero h1{font-size:clamp(32px,8vw,52px);text-shadow:3px 3px 0 #2a1840}
-.hero p{margin:6px 0 0;font-weight:700}
+.logo{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 0}
+.logo .l1{display:block;white-space:nowrap;font-size:min(10.5vw,60px);letter-spacing:-.02em;color:#fff;-webkit-text-stroke:6px #2a1840;paint-order:stroke fill;text-shadow:4px 5px 0 #2a1840}
+.logo .l1 .m{color:#c8fff0}
+.logo .l2{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:min(8vw,40px);color:#2a1840;background:var(--sun);border:4px solid #2a1840;border-radius:999px;padding:2px 22px 4px 14px;box-shadow:4px 4px 0 #2a1840;transform:rotate(-4deg);margin-top:-4px}
+.logo .l2 svg{width:1em;height:1em;flex:none}
+.hero p{margin:16px 0 0;font-weight:700;font-size:15px}
 .ghosts{width:min(420px,100%);height:auto;display:block;margin:10px auto 0}
 .fl{animation:fl 3s ease-in-out infinite}.fl2{animation-delay:-1.5s}
 @keyframes fl{50%{transform:translateY(-6px)}}
@@ -73,8 +77,11 @@ a{color:inherit}
 </head>
 <body>
 <header class="hero">
-  <h1>ドッペルゲンガーさがし！</h1>
-  <p>趣味もMBTIも恋愛タイプも瓜二つ。もうひとりの自分、どこかにいるかも。</p>
+  <h1 class="logo" aria-label="ドッペルゲンガーさがし！">
+    <span class="l1" aria-hidden="true">ドッペル<span class="m">ゲンガー</span></span>
+    <span class="l2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1840" stroke-width="3.2" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l6 6"/></svg>さがし！</span>
+  </h1>
+  <p>趣味もMBTIも恋愛タイプも瓜二つ。<br>もうひとりの自分、どこかにいるかも。</p>
   <svg class="ghosts" viewBox="0 0 420 190" role="img" aria-label="鏡をはさんで向かい合う、そっくりな2匹のおばけ">
     <defs>
       <symbol id="gh" viewBox="0 0 100 120">
@@ -196,7 +203,7 @@ a{color:inherit}
 <script>
 {
 // ===== 設定（GitHubで公開したらURLを入れる） =====
-const SHARE_URL = '';
+const SHARE_URL = 'https://dongrishushoku.github.io/doppel/';
 const KEY = 'doppel_v1';
 
 const MBTI_P = [['E','外向','I','内向'],['S','現実','N','直感'],['T','思考','F','感情'],['J','計画','P','柔軟']];
