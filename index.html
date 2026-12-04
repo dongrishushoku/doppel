@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ドッペルゲンガーさがし！</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ポップでゆるい、でもゲームとしてちゃんと遊べる
+   IDEA: 鏡の向こうにいる「瓜二つの自分」をさがす、ステッカー風の診断ゲーム
+   PICTURE: 鏡線をはさんで向かい合う、そっくりな2匹のおばけ
+   COLOUR and TYPE: バブルガムピンクの面＋ミント＋レモンのアクセント、M PLUS Rounded 1c と Zen Maru Gothic
+   LAYOUT: 1カラムのスマホ優先、上にピンクの帯、下にカード */
+:root{color-scheme:light dark;--bg:light-dark(#fff5fa,#1a1230);--ink:light-dark(#2a1840,#fbeefe);--card:light-dark(#fff,#261a44);--soft:light-dark(#ffe3f1,#33224f);--line:light-dark(#f2bfd9,#4f3a78);--pink:light-dark(#ff6fb1,#8a2e72);--mint:#3fd9b4;--sun:#ffd23f;--dim:light-dark(#7a5a8c,#c9b3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+.hero{background:var(--pink);color:#fff;padding:28px max(5vw,16px) 20px;text-align:center}
+.hero h1{font-size:clamp(32px,8vw,52px);text-shadow:3px 3px 0 #2a1840}
+.hero p{margin:6px 0 0;font-weight:700}
+.ghosts{width:min(420px,100%);height:auto;display:block;margin:10px auto 0}
+.fl{animation:fl 3s ease-in-out infinite}.fl2{animation-delay:-1.5s}
+@keyframes fl{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+main{max-width:640px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.v{display:none}.v.on{display:block}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:20px;margin:0 0 18px;box-shadow:5px 5px 0 var(--ink)}
+.card h2{font-size:24px;margin-bottom:8px}
+.dim{color:var(--dim);font-size:14px}
+.btn{font:800 17px "M PLUS Rounded 1c",sans-serif;min-height:48px;padding:10px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--sun);color:#2a1840;cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.m{background:var(--mint)}.btn.w{background:var(--card);color:var(--ink)}.btn.x{background:#111;color:#fff}
+.btn:focus-visible,.opt:focus-visible,.tag:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.full{width:100%}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
+.opt{min-height:52px;border:3px solid var(--line);background:var(--soft);color:var(--ink);border-radius:16px;font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer;padding:8px}
+.opt b{font:800 20px "M PLUS Rounded 1c",sans-serif;display:block}
+.opt.sel{border-color:var(--ink);background:var(--mint);color:#2a1840;box-shadow:3px 3px 0 var(--ink)}
+.code4{font:800 34px "M PLUS Rounded 1c",sans-serif;letter-spacing:.08em;text-align:center;margin:6px 0}
+.bar{height:14px;border:3px solid var(--ink);border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.q{font-size:clamp(22px,5.5vw,28px);margin:14px 0 16px}
+.ans{display:grid;gap:12px}
+.ans .opt{min-height:64px;font-size:17px;text-align:start;padding:12px 16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.tag.sel{background:var(--pink);color:#fff;border-color:var(--ink)}
+.tag:disabled{opacity:.35;cursor:default}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--soft);border:2px solid var(--line);font-weight:700;font-size:14px;margin:2px}
+.type{text-align:center}
+.type .big{font-size:clamp(34px,9vw,48px);color:var(--pink)}
+.type .sub{font:800 18px "M PLUS Rounded 1c",sans-serif;margin:6px 0}
+.mycode{font:800 clamp(34px,10vw,48px) "M PLUS Rounded 1c",monospace;letter-spacing:.06em;text-align:center;background:var(--sun);color:#2a1840;border:3px solid var(--ink);border-radius:18px;padding:8px;margin:10px 0;white-space:nowrap}
+.lv{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.lv .big{font-size:40px}
+input,textarea{font:16px "Zen Maru Gothic",sans-serif;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
+input.ci{font:800 22px "M PLUS Rounded 1c",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.msg{margin-top:12px;padding:14px;border-radius:16px;border:3px solid var(--ink);font-weight:700;display:none}
+.msg.on{display:block}.msg.gold{background:var(--sun);color:#2a1840}.msg.ok{background:var(--mint);color:#2a1840}.msg.ng{background:var(--soft)}
+.msg .big{font-size:26px;display:block;margin-bottom:4px}
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:2px dashed var(--line);font-size:15px}
+.log li span:last-child{font-weight:800;white-space:nowrap}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+a{color:inherit}
+.confirm{display:none;margin-top:10px}.confirm.on{display:flex}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>ドッペルゲンガーさがし！</h1>
+  <p>趣味もMBTIも恋愛タイプも瓜二つ。もうひとりの自分、どこかにいるかも。</p>
+  <svg class="ghosts" viewBox="0 0 420 190" role="img" aria-label="鏡をはさんで向かい合う、そっくりな2匹のおばけ">
+    <defs>
+      <symbol id="gh" viewBox="0 0 100 120">
+        <path d="M50 6C24 6 8 26 8 52v52c0 6 6 8 10 4l8-8 8 8c4 4 8 4 12 0l4-4 4 4c4 4 8 4 12 0l8-8 8 8c4 4 10 2 10-4V52C92 26 76 6 50 6z" fill="currentColor" stroke="#2a1840" stroke-width="4"/>
+        <path d="M24 30c6-10 16-14 26-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <ellipse cx="38" cy="54" rx="6" ry="9" fill="#2a1840"/><ellipse cx="66" cy="54" rx="6" ry="9" fill="#2a1840"/>
+        <circle cx="40" cy="50" r="2.2" fill="#fff"/><circle cx="68" cy="50" r="2.2" fill="#fff"/>
+        <ellipse cx="28" cy="70" rx="7" ry="4" fill="#ff6fb1" opacity=".55"/><ellipse cx="76" cy="70" rx="7" ry="4" fill="#ff6fb1" opacity=".55"/>
+        <path d="M46 68q6 6 12 0" fill="none" stroke="#2a1840" stroke-width="3.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+    <ellipse cx="110" cy="176" rx="58" ry="8" fill="#2a1840" opacity=".18"/>
+    <ellipse cx="310" cy="176" rx="58" ry="8" fill="#2a1840" opacity=".18"/>
+    <line x1="210" y1="8" x2="210" y2="182" stroke="#fff" stroke-width="4" stroke-dasharray="10 10" opacity=".8"/>
+    <g class="fl"><use href="#gh" x="50" y="20" width="120" height="144" style="color:#fff"/></g>
+    <g class="fl fl2"><g transform="translate(420 0) scale(-1 1)"><use href="#gh" x="50" y="20" width="120" height="144" style="color:#c8fff0"/></g></g>
+    <g fill="#ffd23f" stroke="#2a1840" stroke-width="3" stroke-linejoin="round">
+      <path d="M210 40l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/>
+      <path d="M190 120l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/>
+    </g>
+  </svg>
+</header>
+
+<main>
+  <section id="v-home" class="v on">
+    <div class="card">
+      <h2>あそびかた</h2>
+      <ol>
+        <li>MBTIと恋愛タイプを入力して、20問の質問に答える</li>
+        <li>趣味を3つ選ぶと、あなたの「趣味タイプ」と交換コードが出る</li>
+        <li>Xで同じタイプの人を見つけて、コードを交換する</li>
+        <li>似ているほど経験値が増えてレベルアップ。完全一致はドッペルゲンガー！</li>
+      </ol>
+      <p class="dim">名前もメールアドレスも不要。登録なしで遊べます。データはこの端末のブラウザにだけ保存されます。</p>
+      <button class="btn full" id="start">さがしはじめる</button>
+    </div>
+  </section>
+
+  <section id="v-type" class="v">
+    <div class="card">
+      <h2>ステップ1：あなたのタイプは？</h2>
+      <p class="dim">まだ診断していない人は、<a href="https://www.16personalities.com/ja" target="_blank" rel="noopener">MBTI（16Personalities）</a>と恋愛タイプ（「LoveType16」で検索）で調べてから戻ってきてね。</p>
+      <h3 style="margin-top:14px">MBTI</h3>
+      <div id="mbti"></div>
+      <div class="code4" id="mbtiOut">----</div>
+      <h3 style="margin-top:8px">恋愛タイプ</h3>
+      <div id="love"></div>
+      <div class="code4" id="loveOut">----</div>
+      <button class="btn full" id="toQ" disabled>つぎへ（20問）</button>
+    </div>
+  </section>
+
+  <section id="v-q" class="v">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><b id="qn">1 / 20</b><button class="btn w" id="qBack" style="min-height:44px;padding:6px 16px;font-size:15px">もどる</button></div>
+      <div class="bar" style="margin-top:10px"><i id="qBar" style="width:0"></i></div>
+      <h2 class="q" id="qt"></h2>
+      <div class="ans" id="qa"></div>
+    </div>
+  </section>
+
+  <section id="v-tags" class="v">
+    <div class="card">
+      <h2>ステップ3：好きな趣味を3つ</h2>
+      <p class="dim">ちょうど3つ選んでね。Xに投稿するときのタグになるよ。</p>
+      <div class="tags" id="tagList"></div>
+      <button class="btn full" id="done" disabled>あと3つ選んでね</button>
+    </div>
+  </section>
+
+  <section id="v-me" class="v">
+    <div class="card type" id="typeCard"></div>
+    <div class="card">
+      <h2>あなたの交換コード</h2>
+      <div class="mycode" id="myCode"></div>
+      <div class="row">
+        <button class="btn m" id="copyCode">コードをコピー</button>
+        <a class="btn x" id="shareX" target="_blank" rel="noopener">Xで交換相手をさがす</a>
+      </div>
+      <p class="dim" id="copied" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <div class="lv"><span class="big" id="lvNum">Lv.1</span><b id="lvTitle"></b></div>
+      <div class="bar"><i id="xpBar"></i></div>
+      <p class="dim" id="xpTxt"></p>
+      <p class="dim">趣味タイプ一致 +10 ／ 2つ一致 +30 ／ 完全一致 +100</p>
+    </div>
+    <div class="card">
+      <h2>コードを交換する</h2>
+      <p class="dim">相手の交換コードを入力してね（同じ人とは1回だけ）。</p>
+      <form id="exForm" class="row">
+        <input class="ci" id="exIn" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" aria-label="相手の交換コード" style="flex:1 1 200px">
+        <button class="btn" style="flex:0 0 auto">交換！</button>
+      </form>
+      <div class="msg" id="exMsg" aria-live="polite"></div>
+      <h3 style="margin-top:18px;font-size:18px">交換した相手 <span id="logN" class="dim"></span></h3>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="card">
+      <details>
+        <summary>機種変更・データの引き継ぎ</summary>
+        <p class="dim">この引き継ぎコードを保存しておけば、別のスマホやブラウザでレベルを復元できます。</p>
+        <textarea id="bk" rows="3" readonly></textarea>
+        <div class="row" style="margin:8px 0 16px"><button class="btn m" id="copyBk">引き継ぎコードをコピー</button></div>
+        <p class="dim">復元する場合は、ここに貼り付けてください：</p>
+        <textarea id="rs" rows="3"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn w" id="doRs">復元する</button><span class="dim" id="rsMsg"></span></div>
+      </details>
+      <details style="margin-top:6px">
+        <summary>診断をやり直す</summary>
+        <p class="dim">タイプとコードが新しくなり、レベルと交換記録はリセットされます。</p>
+        <button class="btn w" id="redo">やり直す</button>
+        <div class="confirm row" id="redoC"><b>本当にリセットする？</b><button class="btn" id="redoY">リセット</button><button class="btn w" id="redoN">やめる</button></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+// ===== 設定（GitHubで公開したらURLを入れる） =====
+const SHARE_URL = '';
+const KEY = 'doppel_v1';
+
+const MBTI_P = [['E','外向','I','内向'],['S','現実','N','直感'],['T','思考','F','感情'],['J','計画','P','柔軟']];
+const LOVE_P = [['L','リード','F','フォロー'],['C','甘えたい','A','受け止めたい'],['R','現実派','P','情熱派'],['O','楽観的','E','誠実']];
+const HOBBY_L = [['I','O'],['S','T'],['D','L'],['C','N']];
+const HOBBY = [
+ ['極め職人','家でひとり、ひとつのことをとことん極める'],
+ ['新作ハンター','家でひとり、新しいものを深掘りする研究家'],
+ ['まったり常連','家でひとり、お気に入りをゆるく味わう'],
+ ['つまみ食い名人','家でひとり、気になったものを気軽に試す'],
+ ['ガチ部活','家で仲間と、定番をガチでやり込む'],
+ ['流行の発信者','家で仲間と、新しいものを本気で広める'],
+ ['たまり場番長','家に仲間が集まる、ゆるい居場所づくりの達人'],
+ ['ノリでやってみ隊','家で仲間と、新しいことをノリで始める'],
+ ['ストイック修行者','外でひとり、定番を黙々と鍛える'],
+ ['ソロ冒険家','外でひとり、まだ見ぬ場所を本気で開拓'],
+ ['おさんぽ詩人','外でひとり、いつもの景色をゆるく楽しむ'],
+ ['気まぐれ旅人','外でひとり、思いつきでふらっと新しい場所へ'],
+ ['チームのエース','外で仲間と、定番の遊びを全力で'],
+ ['遠征隊長','外で仲間と、新しい場所へ本気の遠征'],
+ ['いつメン幹事','外でいつものメンバーと、ゆるく集まる'],
+ ['フッ軽イベンター','外で仲間と、新しい遊びにすぐ乗る']
+];
+// 軸 0:インドア/アウトドア 1:ひとり/みんな 2:ガチ/ゆる 3:定番/新しい
+const Q = [
+ [0,'休みの日、気づいたら…','家で一日が終わってた','外に出かけてた'],
+ [1,'趣味の時間はどっちが好き？','ひとりで没頭したい','誰かとワイワイしたい'],
+ [2,'何かにハマったら？','とことん調べて極める','楽しい範囲でゆるく'],
+ [3,'お店選びはどっち派？','いつもの行きつけ','新しいお店を開拓'],
+ [0,'理想の趣味スペースは？','自分の部屋','公園・海・街なか'],
+ [1,'ゲームやスポーツは？','ソロでじっくり','チームやフレンドと'],
+ [2,'道具やグッズは？','こだわって揃える','最低限でOK'],
+ [3,'好きな作品やゲームは？','好きなものを何周も','新作を次々チェック'],
+ [0,'天気がいい日でも…','家でやりたいことを優先','もったいないから外へ'],
+ [1,'楽しかったことは？','自分の中で味わう','すぐ誰かに話したい'],
+ [2,'上達や記録は？','気になるし伸ばしたい','楽しければ気にしない'],
+ [3,'流行りものは？','落ち着いてから試す','出たらすぐ試す'],
+ [0,'新しい趣味を始めるなら？','家でできるもの','現地に行くもの'],
+ [1,'初対面の趣味仲間の集まりは？','ちょっと緊張する','むしろワクワク'],
+ [2,'趣味にかける時間は？','気づいたら何時間も','すきま時間にちょこっと'],
+ [3,'趣味の数は？','長く続く少数精鋭','次々増えていく'],
+ [0,'推しのイベント、どう楽しむ？','配信で見る','現地に参戦'],
+ [1,'カフェやご飯は？','おひとりさまも余裕','誰かと行きたい'],
+ [2,'好きなジャンルの話になると？','語りだしたら止まらない','浅く広くでいい'],
+ [3,'旅行するなら？','お気に入りの場所に何度も','行ったことない場所へ']
+];
+const TAGS = ['ゲーム','FPS','スマホゲーム','アニメ','マンガ','映画','ドラマ','音楽','ライブ・フェス','カラオケ','楽器','読書','イラスト','写真','動画編集','VR・メタバース','推し活','カフェ巡り','グルメ','料理','お酒','旅行','キャンプ','散歩','スポーツ','サッカー','筋トレ','サウナ','ファッション','コスメ','ペット','ガジェット'];
+const TITLES = [[1,'ひとりぼっちゴースト'],[5,'似た者さがし'],[10,'そっくりハンター'],[15,'ウリフタ探偵'],[20,'ドッペルマスター']];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch(e) { return null } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e) {} };
+let S = load();
+
+// ===== コード（タイプ12bit＋ID20bit＋チェック8bit → 8文字） =====
+const AB = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function chk(t, id){ let h = (Math.imul(t,2654435761) + Math.imul(id,40503) + 12345) >>> 0; h ^= h >>> 13; h = Math.imul(h,1597334677) >>> 0; h ^= h >>> 16; return h & 255 }
+function enc(t, id){ let v = t*2**28 + id*256 + chk(t,id), s = ''; for(let i=0;i<8;i++){ s = AB[v%32] + s; v = Math.floor(v/32) } return s.slice(0,4)+'-'+s.slice(4) }
+function dec(str){
+  const s = str.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  if(s.length !== 8) return null;
+  let v = 0; for(const ch of s){ const i = AB.indexOf(ch); if(i<0) return null; v = v*32 + i }
+  const c = v % 256, id = Math.floor(v/256) % 2**20, t = Math.floor(v/2**28);
+  return chk(t,id) === c ? {t,id} : null;
+}
+const split = t => ({h:(t>>8)&15, m:(t>>4)&15, l:t&15});
+const letters = (P,i) => P.map((p,k) => (i>>(3-k))&1 ? p[2] : p[0]).join('');
+const hobbyCode = i => HOBBY_L.map((p,k) => p[(i>>(3-k))&1]).join('');
+
+function lvOf(xp){ let L=1, need=20, acc=0; while(L<20 && xp>=acc+need){ acc+=need; L++; need+=10 } return {L, into:xp-acc, need:L<20?need:0} }
+const titleOf = L => TITLES.filter(x => L>=x[0]).pop()[1];
+
+function show(id){ document.querySelectorAll('.v').forEach(v => v.classList.toggle('on', v.id===id)); scrollTo(0,0) }
+
+// ===== ステップ1 =====
+const pick = {mbti:[null,null,null,null], love:[null,null,null,null]};
+function drawPairs(key, P, box){
+  box.innerHTML = P.map((p,k) => `<div class="pair">${[0,1].map(b => `<button class="opt${pick[key][k]===b?' sel':''}" data-k="${k}" data-b="${b}"><b>${p[b*2]}</b>${p[b*2+1]}</button>`).join('')}</div>`).join('');
+  const out = pick[key].map((b,k) => b===null ? '-' : P[k][b*2]).join('');
+  $(key==='mbti' ? '#mbtiOut' : '#loveOut').textContent = out;
+  $('#toQ').disabled = [...pick.mbti, ...pick.love].includes(null);
+}
+['mbti','love'].forEach(key => {
+  const box = $('#'+key), P = key==='mbti' ? MBTI_P : LOVE_P;
+  box.addEventListener('click', e => { const o = e.target.closest('.opt'); if(!o) return; pick[key][+o.dataset.k] = +o.dataset.b; drawPairs(key,P,box) });
+  drawPairs(key,P,box);
+});
+
+// ===== ステップ2 =====
+let qi = 0, ans = [];
+function drawQ(){
+  const q = Q[qi];
+  $('#qn').textContent = `${qi+1} / ${Q.length}`;
+  $('#qBar').style.width = (qi/Q.length*100)+'%';
+  $('#qt').textContent = q[1];
+  $('#qa').innerHTML = [2,3].map((j,b) => `<button class="opt${ans[qi]===b?' sel':''}" data-b="${b}">${esc(q[j])}</button>`).join('');
+}
+$('#qa').addEventListener('click', e => { const o = e.target.closest('.opt'); if(!o) return; ans[qi] = +o.dataset.b; if(qi < Q.length-1){ qi++; drawQ() } else { drawTags(); show('v-tags') } });
+$('#qBack').addEventListener('click', () => { if(qi>0){ qi--; drawQ() } else show('v-type') });
+
+// ===== ステップ3 =====
+let tags = [];
+function drawTags(){
+  $('#tagList').innerHTML = TAGS.map(t => { const s = tags.includes(t); return `<button class="tag${s?' sel':''}" data-t="${esc(t)}" ${!s && tags.length>=3 ? 'disabled' : ''}>${esc(t)}</button>` }).join('');
+  const left = 3 - tags.length;
+  $('#done').disabled = left !== 0;
+  $('#done').textContent = left ? `あと${left}つ選んでね` : 'タイプを見る！';
+}
+$('#tagList').addEventListener('click', e => { const o = e.target.closest('.tag'); if(!o) return; const t = o.dataset.t; tags = tags.includes(t) ? tags.filter(x => x!==t) : [...tags, t]; drawTags() });
+
+function finish(){
+  let h = 0;
+  for(let a=0;a<4;a++){ const n = Q.reduce((s,q,i) => s + (q[0]===a && ans[i]===1 ? 1 : 0), 0); if(n>=3) h |= 1<<(3-a) }
+  const m = pick.mbti.reduce((s,b,k) => s | (b<<(3-k)), 0), l = pick.love.reduce((s,b,k) => s | (b<<(3-k)), 0);
+  const r = new Uint32Array(1); try { crypto.getRandomValues(r) } catch(e) { r[0] = Math.random()*2**32 }
+  S = {t:(h<<8)|(m<<4)|l, id:r[0] % 2**20, tags:[...tags], xp:0, log:[]};
+  save(); drawMe(); show('v-me');
+}
+$('#done').addEventListener('click', finish);
+
+// ===== マイページ =====
+function drawMe(){
+  const {h,m,l} = split(S.t), name = HOBBY[h][0];
+  $('#typeCard').innerHTML = `<p class="dim" style="margin:0">あなたの趣味タイプ</p><div class="big">${name}</div><div class="sub">${hobbyCode(h)} × ${letters(MBTI_P,m)} × ${letters(LOVE_P,l)}</div><p style="margin:6px 0 10px">${HOBBY[h][1]}</p>${S.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}<p class="dim" style="margin-top:10px">4096通りの組み合わせのうちの1つ。完全一致の相手があなたのドッペルゲンガー。</p>`;
+  const code = enc(S.t, S.id);
+  $('#myCode').textContent = code;
+  const txt = `「ドッペルゲンガーさがし！」で診断したよ\n趣味タイプ：${name}（${hobbyCode(h)}）\nMBTI：${letters(MBTI_P,m)}／恋愛：${letters(LOVE_P,l)}\n好きなこと：${S.tags.join('・')}\n交換コード：${code}\n似てる人、コード交換しよ！\n#ドッペルゲンガーさがし #ドッペル_${name}` + (SHARE_URL ? `\n${SHARE_URL}` : '');
+  $('#shareX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(txt);
+  const v = lvOf(S.xp);
+  $('#lvNum').textContent = 'Lv.' + v.L;
+  $('#lvTitle').textContent = titleOf(v.L);
+  $('#xpBar').style.width = (v.need ? v.into/v.need*100 : 100) + '%';
+  $('#xpTxt').textContent = v.need ? `経験値 ${S.xp}（次のレベルまであと ${v.need - v.into}）` : `経験値 ${S.xp}　最大レベル到達！`;
+  $('#logN').textContent = `${S.log.length}人`;
+  $('#log').innerHTML = S.log.length ? S.log.slice().reverse().map(x => { const p = split(x.t); return `<li><span>${esc(HOBBY[p.h][0])}・${letters(MBTI_P,p.m)}・${letters(LOVE_P,p.l)}<br><span class="dim">${esc(x.k)}</span></span><span>+${x.xp}</span></li>` }).join('') : '<li><span class="dim">まだ誰とも交換していません。Xで仲間をさがそう！</span><span></span></li>';
+  try { $('#bk').value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))) } catch(e) {}
+}
+
+$('#exForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const box = $('#exMsg'), say = (cls, html) => { box.className = 'msg on ' + cls; box.innerHTML = html };
+  const r = dec($('#exIn').value);
+  if(!r) return say('ng', 'コードが正しくないみたい。8文字をもう一度確認してね。');
+  if(r.id === S.id && r.t === S.t) return say('ng', 'それはあなた自身のコードだよ！');
+  if(S.log.some(x => x.id === r.id && x.t === r.t)) return say('ng', 'この人とはもう交換済み！');
+  const a = split(S.t), b = split(r.t), hm = a.h===b.h, n = hm + (a.m===b.m) + (a.l===b.l);
+  let xp = 0, k = '';
+  if(n===3){ xp = 100; k = 'ドッペルゲンガー' } else if(n===2){ xp = 30; k = 'そっくりさん' } else if(hm){ xp = 10; k = '似てる人' }
+  const who = `${esc(HOBBY[b.h][0])}・${letters(MBTI_P,b.m)}・${letters(LOVE_P,b.l)}`;
+  if(!xp) return say('ng', `相手は ${who}。今回は一致なし…でも趣味友にはなれるかも！（経験値なし）`);
+  const before = lvOf(S.xp).L;
+  S.xp += xp; S.log.push({id:r.id, t:r.t, xp, k}); save();
+  const after = lvOf(S.xp).L;
+  say(n===3 ? 'gold' : 'ok', `<span class="big">${n===3 ? 'ドッペルゲンガー発見！！' : k + '！'}</span>相手は ${who}　+${xp}${after>before ? `<br>レベルアップ！ Lv.${after}「${titleOf(after)}」` : ''}`);
+  $('#exIn').value = ''; drawMe();
+});
+
+async function copy(text, out){ try { await navigator.clipboard.writeText(text); out.textContent = 'コピーしたよ！' } catch(e) { out.textContent = 'コピーできなかったので、長押しで選択してね' } }
+$('#copyCode').addEventListener('click', () => copy($('#myCode').textContent, $('#copied')));
+$('#copyBk').addEventListener('click', () => copy($('#bk').value, $('#rsMsg')));
+$('#doRs').addEventListener('click', () => {
+  try { const d = JSON.parse(decodeURIComponent(escape(atob($('#rs').value.trim())))); if(typeof d.t!=='number' || typeof d.id!=='number' || !Array.isArray(d.log)) throw 0; S = d; save(); drawMe(); $('#rsMsg').textContent = '復元しました！' } catch(e) { $('#rsMsg').textContent = '引き継ぎコードが読み取れませんでした' }
+});
+$('#redo').addEventListener('click', () => $('#redoC').classList.add('on'));
+$('#redoN').addEventListener('click', () => $('#redoC').classList.remove('on'));
+$('#redoY').addEventListener('click', () => { S = null; try { localStorage.removeItem(KEY) } catch(e) {} qi = 0; ans = []; tags = []; pick.mbti.fill(null); pick.love.fill(null); drawPairs('mbti',MBTI_P,$('#mbti')); drawPairs('love',LOVE_P,$('#love')); $('#redoC').classList.remove('on'); show('v-home') });
+
+$('#start').addEventListener('click', () => show('v-type'));
+$('#toQ').addEventListener('click', () => { qi = 0; drawQ(); show('v-q') });
+if(S && typeof S.t === 'number'){ drawMe(); show('v-me') }
+}
+</script>
+</body>
+</html>
